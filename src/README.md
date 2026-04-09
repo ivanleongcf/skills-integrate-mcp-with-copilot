@@ -1,50 +1,59 @@
 # Mergington High School Activities API
 
-A super simple FastAPI application that allows students to view and sign up for extracurricular activities.
+FastAPI application for managing extracurricular activity registrations.
 
-## Features
+## What Changed
 
-- View all available extracurricular activities
-- Sign up for activities
+The app now uses a persistent SQLite database instead of in-memory data.
 
-## Getting Started
+### Core Domain Models
 
-1. Install the dependencies:
+- `users`
+- `clubs`
+- `club_memberships`
+- `events`
+- `event_registrations`
 
+### Migration Files
+
+Database migrations are stored in `src/migrations/`.
+
+- `001_initial_schema.sql` creates the initial domain tables.
+
+At startup, the app applies pending `.sql` migrations and records them in `schema_migrations`.
+
+### Seed Data
+
+On first run only (when no events exist), the app seeds initial activities and participants from built-in seed data to preserve existing demo behavior.
+
+## Run Locally
+
+1. Install dependencies:
+
+   ```bash
+   pip install -r requirements.txt
    ```
-   pip install fastapi uvicorn
+
+2. Start the API from the `src` directory:
+
+   ```bash
+   uvicorn app:app --reload
    ```
 
-2. Run the application:
+3. Open:
 
-   ```
-   python app.py
-   ```
+- App: http://localhost:8000/static/index.html
+- API docs: http://localhost:8000/docs
 
-3. Open your browser and go to:
-   - API documentation: http://localhost:8000/docs
-   - Alternative documentation: http://localhost:8000/redoc
+## API Compatibility
 
-## API Endpoints
+Existing endpoints are still available:
 
-| Method | Endpoint                                                          | Description                                                         |
-| ------ | ----------------------------------------------------------------- | ------------------------------------------------------------------- |
-| GET    | `/activities`                                                     | Get all activities with their details and current participant count |
-| POST   | `/activities/{activity_name}/signup?email=student@mergington.edu` | Sign up for an activity                                             |
+- `GET /activities`
+- `POST /activities/{activity_name}/signup?email=student@mergington.edu`
+- `DELETE /activities/{activity_name}/unregister?email=student@mergington.edu`
 
-## Data Model
+## Notes
 
-The application uses a simple data model with meaningful identifiers:
-
-1. **Activities** - Uses activity name as identifier:
-
-   - Description
-   - Schedule
-   - Maximum number of participants allowed
-   - List of student emails who are signed up
-
-2. **Students** - Uses email as identifier:
-   - Name
-   - Grade level
-
-All data is stored in memory, which means data will be reset when the server restarts.
+- SQLite file path: `src/school.db`
+- Data now persists across restarts.
